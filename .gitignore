@@ -1,0 +1,65 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg-info/
+dist/
+build/
+.eggs/
+*.egg
+venv/
+env/
+*.env
+
+# SQLite databases
+*.db
+*.sqlite3
+
+# Vector store data
+backend/database/chroma/
+
+# Logs
+*.log
+backend/logs/
+
+# Node
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Electron
+out/
+dist/
+frontend/dist/
+frontend/release/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# Assets
+assets/logo/*
+assets/icons/*
+assets/sounds/*
+assets/wallpapers/*
+
+# Tests
+.coverage
+htmlcov/
+.pytest_cache/
+
