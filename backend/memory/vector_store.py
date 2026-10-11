@@ -2,11 +2,18 @@
 
 from typing import Any
 
-import chromadb
-from chromadb.config import Settings
-
 from backend.config import settings
 from backend.logger import logger
+
+try:
+    import chromadb
+    from chromadb.config import Settings
+    CHROMADB_AVAILABLE = True
+except ImportError:
+    chromadb = None
+    Settings = None
+    CHROMADB_AVAILABLE = False
+    logger.warning("chromadb not available - vector memory disabled")
 
 
 class VectorStore:
@@ -15,9 +22,13 @@ class VectorStore:
     def __init__(self):
         self.client = None
         self.collection = None
+        self._available = CHROMADB_AVAILABLE
 
     async def initialize(self):
         """Initialize ChromaDB client and collection."""
+        if not self._available:
+            logger.warning("Vector store unavailable (chromadb not installed)")
+            return
         self.client = chromadb.PersistentClient(
             path=settings.VECTOR_STORE_PATH,
             settings=Settings(anonymized_telemetry=False),

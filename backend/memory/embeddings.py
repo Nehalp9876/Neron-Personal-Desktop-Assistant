@@ -1,9 +1,15 @@
 """Embedding generation for vector search."""
 
-from sentence_transformers import SentenceTransformer
-
 from backend.config import settings
 from backend.logger import logger
+
+try:
+    from sentence_transformers import SentenceTransformer
+    SENTENCE_TRANSFORMERS_AVAILABLE = True
+except ImportError:
+    SentenceTransformer = None
+    SENTENCE_TRANSFORMERS_AVAILABLE = False
+    logger.warning("sentence-transformers not available - embedding features disabled")
 
 
 class Embeddings:
@@ -11,9 +17,13 @@ class Embeddings:
 
     def __init__(self):
         self.model = None
+        self._available = SENTENCE_TRANSFORMERS_AVAILABLE
 
     async def initialize(self):
         """Load the embedding model."""
+        if not self._available:
+            logger.warning("Embeddings unavailable (sentence-transformers not installed)")
+            return
         self.model = SentenceTransformer(settings.EMBEDDING_MODEL)
         logger.info(f"Embedding model loaded: {settings.EMBEDDING_MODEL}")
 

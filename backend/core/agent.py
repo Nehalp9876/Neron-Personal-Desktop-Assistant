@@ -55,10 +55,13 @@ class Agent:
         for step in plan.get("steps", []):
             result = await self.executor.execute_step(step, context)
             results.append(result)
-            await self.event_bus.emit("step:completed", {"step": step, "result": result})
+            await self.event_bus.emit(
+                "step:completed",
+                {"step": step, "result": result.to_dict()},
+            )
 
         # Store in memory
-        await self.memory_manager.store_conversation(session.id, task, results)
+        serialised_results = [r.to_dict() if hasattr(r, "to_dict") else r for r in results]
+        await self.memory_manager.store_conversation(session.id, task, serialised_results)
 
-        return {"plan": plan, "results": results}
-
+        return {"plan": plan, "results": [r.to_dict() if hasattr(r, "to_dict") else r for r in results]}

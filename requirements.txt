@@ -5,6 +5,7 @@ websockets==12.0
 python-multipart==0.0.12
 pydantic==2.9.2
 pydantic-settings==2.5.2
+aiosqlite>=0.20.0
 
 # LLM & AI
 google-generativeai==0.8.3
@@ -18,42 +19,41 @@ pyaudio==0.2.14
 sounddevice==0.5.1
 pydub==0.25.1
 edge-tts==6.1.3
-silero-vad==0.0.1
-webrtcvad-wheels==2.0.11
+silero-vad>=5.0.0
+# webrtcvad-wheels==2.0.11   # No Python 3.13 wheel - install manually if needed
 
 # Vision
-opencv-python==4.10.0.84
-pillow==11.0.0
-pytesseract==0.3.13
-mss==9.0.2
-pyautogui==0.9.54
-pyscreenshot==3.1.0
+opencv-python>=4.9.0
+pillow>=11.0.0
+pytesseract>=0.3.10
+mss>=9.0.0
+pyautogui>=0.9.54
+pyscreenshot>=3.1.0
 
-# Memory & Vector Store
-chromadb==0.5.5
-sentence-transformers==3.1.1
-numpy==1.26.4
-scikit-learn==1.5.2
+# Memory & Vector Store (Python 3.13 compatible)
+numpy>=2.1.0
+scikit-learn>=1.5.0
+# chromadb and sentence-transformers require older Python — install separately if needed:
+# pip install chromadb sentence-transformers
 
 # System & Desktop Integration
-pygetwindow==0.0.9
-pyperclip==1.9.0
-psutil==5.9.8
-comtypes==1.4.4
-pycaw==0.0.3
-screen-brightness-control==0.16.0
+pygetwindow>=0.0.9
+pyperclip>=1.9.0
+psutil>=5.9.0
+comtypes>=1.4.4
+pycaw>=0.0.3
+screen-brightness-control>=0.16.0
 
 # Utilities
-python-dotenv==1.0.1
-pyyaml==6.0.2
-requests==2.32.3
-nltk==3.9.1
-dateparser==1.2.0
-rich==13.9.2
-coloredlogs==15.0.1
+python-dotenv>=1.0.0
+pyyaml>=6.0.0
+requests>=2.32.0
+nltk>=3.9.0
+dateparser>=1.2.0
+rich>=13.9.0
+coloredlogs>=15.0.0
 
 # Testing
-pytest==8.3.3
-pytest-asyncio==0.24.0
-httpx==0.27.2
-
+pytest>=8.3.0
+pytest-asyncio>=0.24.0
+httpx>=0.27.0
