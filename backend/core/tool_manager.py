@@ -93,7 +93,7 @@ class ToolManager:
         if tool is None:
             return ToolResult.fail(message=f"Tool '{tool_name}' not found")
 
-        # Basic parameter validation against schema
+        # Basic parameter validation & type coercion against schema
         for param in tool.parameters:
             if param.required and param.name not in params:
                 raise ToolValidationError(
@@ -101,6 +101,16 @@ class ToolManager:
                     field=param.name,
                     message=f"Required parameter '{param.name}' is missing",
                 )
+            if param.name in params and isinstance(params[param.name], str):
+                try:
+                    if param.type == "integer":
+                        params[param.name] = int(params[param.name])
+                    elif param.type == "number":
+                        params[param.name] = float(params[param.name])
+                    elif param.type == "boolean":
+                        params[param.name] = params[param.name].lower() in ("true", "1", "yes")
+                except ValueError:
+                    pass
 
         try:
             result = await tool.execute(**params)
