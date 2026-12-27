@@ -3,7 +3,7 @@ import type { TaskResult, ToolInfo } from '../types'
 
 const api = axios.create({
   baseURL: 'http://localhost:8000',
-  timeout: 60000,
+  timeout: 180000,
 })
 
 export async function getHealth(): Promise<boolean> {

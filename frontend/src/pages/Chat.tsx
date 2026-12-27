@@ -9,7 +9,15 @@ export default function Chat() {
   const [messages, setMessages] = useState<Message[]>([])
   const [input, setInput] = useState('')
   const [loading, setLoading] = useState(false)
+  const [voiceReply, setVoiceReply] = useState(true)
   const [sessionId] = useState(() => `session-${Date.now()}`)
+
+  const speakText = (text: string) => {
+    if (!voiceReply || typeof window === 'undefined' || !('speechSynthesis' in window)) return
+    window.speechSynthesis.cancel()
+    const utterance = new SpeechSynthesisUtterance(text)
+    window.speechSynthesis.speak(utterance)
+  }
 
   const addMessage = (role: Message['role'], content: string) => {
     const msg: Message = { id: crypto.randomUUID(), role, content, timestamp: Date.now() }
@@ -34,6 +42,7 @@ export default function Chat() {
       const reasoning = result.plan?.reasoning
       const response = reasoning ? `*${reasoning}*\n\n${summary}` : summary
       addMessage('assistant', response)
+      speakText(summary)
     } catch (error) {
       addMessage(
         'assistant',
@@ -55,6 +64,16 @@ export default function Chat() {
 
       <div className="chat-input-bar">
         <MicButton onTranscript={handleTranscript} disabled={loading} />
+        <button
+          className="mic-button"
+          onClick={() => {
+            if (voiceReply && 'speechSynthesis' in window) window.speechSynthesis.cancel()
+            setVoiceReply((v) => !v)
+          }}
+          title={voiceReply ? 'Mute voice reply' : 'Enable voice reply'}
+        >
+          {voiceReply ? '🔊' : '🔇'}
+        </button>
         <input
           className="chat-input"
           value={input}

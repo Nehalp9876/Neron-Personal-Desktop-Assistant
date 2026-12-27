@@ -41,3 +41,4 @@ class OCR:
         except Exception as e:
             logger.error(f"OCR with positions failed: {e}")
             return []
+                    

@@ -28,9 +28,20 @@ class Planner:
         if context:
             context_str = f"\nContext: {context}"
 
-        tools = self.tool_manager.list_tools() if self.tool_manager else []
-        if tools:
-            tools_str = "\n".join(f"- {t['name']}: {t['description']}" for t in tools)
+        schemas = self.tool_manager.get_tool_schemas() if self.tool_manager else []
+        if schemas:
+            lines = []
+            for s in schemas:
+                fn = s.get("function", {})
+                name = fn.get("name", "")
+                desc = fn.get("description", "")
+                params_props = fn.get("parameters", {}).get("properties", {})
+                required = set(fn.get("parameters", {}).get("required", []))
+                param_list = ", ".join(
+                    f"{p}{'*' if p in required else ''}" for p in params_props.keys()
+                )
+                lines.append(f"- {name}({param_list}): {desc}")
+            tools_str = "\n".join(lines)
         else:
             tools_str = "None (no external tools registered; use tool='llm' to respond directly)"
 

@@ -65,8 +65,12 @@ class Agent:
                 {"step": step, "result": result.to_dict()},
             )
 
-        # Store in memory
+        # Store in memory & session history for ongoing context
         serialised_results = [r.to_dict() if hasattr(r, "to_dict") else r for r in results]
+        summary = "; ".join(
+            r.get("message", "") for r in serialised_results if isinstance(r, dict) and r.get("message")
+        )
+        session.history.append({"user": task, "assistant": summary})
         await self.memory_manager.store_conversation(session.id, task, serialised_results)
 
         return {"plan": plan, "results": [r.to_dict() if hasattr(r, "to_dict") else r for r in results]}
