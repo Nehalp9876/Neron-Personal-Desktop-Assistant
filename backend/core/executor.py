@@ -33,6 +33,15 @@ class Executor:
 
         logger.info(f"Executing step {step.get('id')}: {step.get('action', '')}")
 
+        if not tool_name or tool_name == "llm":
+            reply = params.get("response") or step.get("action", "")
+            result = ToolResult.ok(message=reply)
+            await self.event_bus.emit(
+                "tool:executed",
+                {"tool": "llm", "result": result.to_dict()},
+            )
+            return result
+
         try:
             result: ToolResult = await self.tool_manager.execute(tool_name, **params)
             await self.event_bus.emit(

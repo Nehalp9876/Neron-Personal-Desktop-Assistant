@@ -31,6 +31,8 @@ class Embeddings:
         """Generate embedding vector for text."""
         if not self.model:
             await self.initialize()
+        if not self.model:
+            return []
         embedding = self.model.encode(text).tolist()
         return embedding
 
@@ -38,5 +40,7 @@ class Embeddings:
         """Generate embeddings for multiple texts."""
         if not self.model:
             await self.initialize()
+        if not self.model:
+            return []
         embeddings = self.model.encode(texts).tolist()
         return embeddings

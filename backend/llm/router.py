@@ -8,6 +8,7 @@ from backend.llm.base import BaseLLM
 from backend.llm.gemini import GeminiLLM
 from backend.llm.openrouter import OpenRouterLLM
 from backend.llm.groq import GroqLLM
+from backend.llm.ollama import OllamaLLM
 
 
 class LLMRouter:
@@ -26,10 +27,14 @@ class LLMRouter:
             self._providers["openrouter"] = OpenRouterLLM()
         if settings.GROQ_API_KEY:
             self._providers["groq"] = GroqLLM()
+        if settings.OLLAMA_BASE_URL:
+            self._providers["ollama"] = OllamaLLM()
         logger.info(f"LLM providers loaded: {list(self._providers.keys())}")
 
     def get_provider(self, name: str | None = None) -> BaseLLM:
         """Get the specified or default LLM provider."""
+        if not self._providers:
+            raise RuntimeError("No LLM providers configured. Set an API key or OLLAMA_BASE_URL.")
         provider_name = name or self._default_provider
         provider = self._providers.get(provider_name)
         if not provider:

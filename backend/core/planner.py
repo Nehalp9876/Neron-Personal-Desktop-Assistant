@@ -9,8 +9,9 @@ from backend.logger import logger
 class Planner:
     """Decomposes complex tasks into executable steps."""
 
-    def __init__(self, llm_router: LLMRouter):
+    def __init__(self, llm_router: LLMRouter, tool_manager: Any = None):
         self.llm_router = llm_router
+        self.tool_manager = tool_manager
 
     async def create_plan(self, task: str, context: dict[str, Any] | None = None) -> dict[str, Any]:
         """Create a step-by-step plan for a given task."""
@@ -27,8 +28,18 @@ class Planner:
         if context:
             context_str = f"\nContext: {context}"
 
-        return f"""You are a task planning assistant. Given a user task, break it down into clear, 
-executable steps. Each step should be specific and actionable.
+        tools = self.tool_manager.list_tools() if self.tool_manager else []
+        if tools:
+            tools_str = "\n".join(f"- {t['name']}: {t['description']}" for t in tools)
+        else:
+            tools_str = "None (no external tools registered; use tool='llm' to respond directly)"
+
+        return f"""You are Neron, a helpful AI assistant and task planner.
+Given a user task, break it down into executable steps using ONLY the available tools listed below.
+If the user is just chatting (e.g. "hi", questions, or no registered tool applies), use "tool": "llm" and put your direct reply in "params": {{"response": "your reply"}}.
+
+Available Tools:
+{tools_str}
 
 User Task: {task}{context_str}
 
@@ -38,7 +49,7 @@ Respond with a JSON object:
     {{
       "id": "step_1",
       "action": "description of what to do",
-      "tool": "tool_name",
+      "tool": "exact_tool_name_or_llm",
       "params": {{ "key": "value" }}
     }}
   ],

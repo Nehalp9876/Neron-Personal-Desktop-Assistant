@@ -2,8 +2,8 @@
 
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
-from fastapi.middleware.cors import CORSMiddleware
+from fastapi import FastAPI  # pyright: ignore[reportMissingImports]
+from fastapi.middleware.cors import CORSMiddleware  # pyright: ignore[reportMissingImports]
 
 from backend.config import settings
 from backend.logger import logger
@@ -14,7 +14,7 @@ from backend.api.websocket import router as ws_router
 agent = Agent()
 
 
-@asynccontextmanager
+@asynccontextmanager    
 async def lifespan(app: FastAPI):
     """Startup and shutdown lifecycle."""
     logger.info("Neron backend starting...")

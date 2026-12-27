@@ -5,6 +5,8 @@ from typing import Any
 from backend.core.planner import Planner
 from backend.core.executor import Executor
 from backend.core.tool_manager import ToolManager
+from backend.plugins.plugin_loader import PluginLoader
+from backend.config import settings
 from backend.core.event_bus import EventBus
 from backend.core.session import SessionManager
 from backend.core.context import ContextManager
@@ -19,9 +21,10 @@ class Agent:
     def __init__(self):
         self.event_bus = EventBus()
         self.tool_manager = ToolManager()
+        self.plugin_loader = PluginLoader(self.tool_manager)
         self.llm_router = LLMRouter()
         self.memory_manager = MemoryManager()
-        self.planner = Planner(self.llm_router)
+        self.planner = Planner(self.llm_router, self.tool_manager)
         self.executor = Executor(self.tool_manager, self.event_bus)
         self.session_manager = SessionManager()
         self.context_manager = ContextManager()
@@ -31,6 +34,8 @@ class Agent:
         """Start the agent and all subsystems."""
         logger.info("Starting Neron agent...")
         self._running = True
+        if settings.PLUGINS_ENABLED:
+            await self.plugin_loader.load_all()
         await self.memory_manager.initialize()
         await self.event_bus.emit("agent:started")
 
